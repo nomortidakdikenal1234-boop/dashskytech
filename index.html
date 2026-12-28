@@ -173,6 +173,32 @@
           </div>
         </section>
 
+        <!-- ANNOUNCEMENTS & INFO (RECRUITMENT) -->
+        <section id="mod-announcements" class="module-panel hidden space-y-6">
+          <form onsubmit="addAnnouncement(event)" class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sm text-[#0A192F]">Buat Pengumuman Baru</h3>
+            <input id="ann-title" required placeholder="Judul Pengumuman" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+            <textarea id="ann-content" rows="3" required placeholder="Isi Pengumuman..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
+            <button type="submit" class="px-5 py-2 bg-[#0A192F] text-white rounded-xl text-xs font-semibold">Publikasikan Pengumuman</button>
+          </form>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sm text-[#0A192F]">Daftar Pengumuman Aktif</h3>
+            <div id="admin-announcements-list" class="space-y-3 text-xs"></div>
+          </div>
+
+          <form onsubmit="saveRecruitment(event)" class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sm text-[#0A192F]">Edit Informasi Recruitment</h3>
+            <select id="rec-edit-status" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white">
+              <option value="OPEN">OPEN</option>
+              <option value="CLOSED">CLOSED</option>
+            </select>
+            <textarea id="rec-edit-notice" rows="2" placeholder="Pemberitahuan Rekrutmen..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
+            <textarea id="rec-edit-reqs" rows="4" placeholder="Persyaratan (1 syarat per baris)..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></textarea>
+            <button type="submit" class="px-5 py-2 bg-[#0A192F] text-white rounded-xl text-xs font-semibold">Simpan Recruitment</button>
+          </form>
+        </section>
+
         <section id="mod-canvas" class="module-panel hidden space-y-4">
           <div class="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-4">
             <button type="button" onclick="addCanvasText()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold">+ Tambah Teks</button>
@@ -287,7 +313,7 @@
     }
 
     async function loadDashboardData() {
-      const [prods, srvs, structs, partners, anns, media, logs, canvas] = await Promise.all([
+      const [prods, srvs, structs, partners, anns, media, logs, canvas, footerRes] = await Promise.all([
         sb.from('products').select('*').order('sort_order'),
         sb.from('services').select('*').order('sort_order'),
         sb.from('company_structure').select('*').order('sort_order'),
@@ -295,23 +321,24 @@
         sb.from('announcements').select('*').order('created_at', { ascending: false }),
         sb.from('media_library').select('*').order('created_at', { ascending: false }),
         sb.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(30),
-        sb.from('canvas_elements').select('*').eq('page_slug', 'home')
+        sb.from('canvas_elements').select('*').eq('page_slug', 'home').order('z_index'),
+        sb.from('footer_settings').select('*').eq('id', 1).maybeSingle()
       ]);
 
       document.getElementById('stat-products').textContent = (prods.data || []).length;
       document.getElementById('stat-services').textContent = (srvs.data || []).length;
 
-      document.getElementById('admin-products-list').innerHTML = (prods.data || []).map(p =>
+      document.getElementById('admin-products-list').innerHTML = (prods.data || []).length ? (prods.data || []).map(p =>
         `<div class="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center"><div><p class="font-bold text-sm">${p.name}</p><p class="text-xs text-slate-500">$${Number(p.price).toFixed(2)}</p></div><button onclick="deleteRow('products','${p.id}')" class="text-red-500 text-xs font-semibold">Hapus</button></div>`
-      ).join('');
+      ).join('') : '<p class="text-xs text-slate-400 col-span-full">Belum ada produk di database. Tambahkan produk melalui form di atas untuk mengganti daftar default.</p>';
 
-      document.getElementById('admin-services-list').innerHTML = (srvs.data || []).map(s =>
+      document.getElementById('admin-services-list').innerHTML = (srvs.data || []).length ? (srvs.data || []).map(s =>
         `<div class="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center"><p class="font-bold text-sm">${s.title}</p><button onclick="deleteRow('services','${s.id}')" class="text-red-500 text-xs font-semibold">Hapus</button></div>`
-      ).join('');
+      ).join('') : '<p class="text-xs text-slate-400">Belum ada layanan tersedia.</p>';
 
-      document.getElementById('admin-structure-list').innerHTML = (structs.data || []).map(m =>
+      document.getElementById('admin-structure-list').innerHTML = (structs.data || []).length ? (structs.data || []).map(m =>
         `<div class="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center"><div><p class="font-bold text-xs">${m.full_name}</p><p class="text-[11px] text-slate-500">${m.role_title}</p></div><button onclick="deleteRow('company_structure','${m.id}')" class="text-red-500 text-xs">Hapus</button></div>`
-      ).join('');
+      ).join('') : '<p class="text-xs text-slate-400 col-span-full">Belum ada anggota struktur.</p>';
 
       document.getElementById('admin-partners-list').innerHTML = (partners.data || []).length ? (partners.data || []).map(p =>
         `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex justify-between items-start gap-3">
@@ -326,8 +353,138 @@
           <button type="button" onclick="deleteRow('partnerships','${p.id}')" class="text-red-500 text-xs font-semibold shrink-0">Hapus</button>
         </div>`
       ).join('') : '<p class="text-xs text-slate-400">Belum ada partner aktif.</p>';
+
+      document.getElementById('admin-announcements-list').innerHTML = (anns.data || []).length ? (anns.data || []).map(a =>
+        `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex justify-between items-start gap-3">
+          <div>
+            <p class="font-bold text-[#0A192F]">${a.title}</p>
+            <p class="text-slate-600 mt-1">${a.content}</p>
+          </div>
+          <button type="button" onclick="deleteRow('announcements','${a.id}')" class="text-red-500 font-semibold shrink-0">Hapus</button>
+        </div>`
+      ).join('') : '<p class="text-xs text-slate-400">Belum ada pengumuman aktif.</p>';
+
+      document.getElementById('media-grid').innerHTML = (media.data || []).length ? (media.data || []).map(m =>
+        `<div class="bg-white border border-slate-200 rounded-xl p-2 space-y-1.5">
+          <img src="${m.public_url}" class="w-full h-24 object-cover rounded-lg" />
+          <p class="text-[10px] text-slate-600 truncate">${m.file_name}</p>
+          <button type="button" onclick="navigator.clipboard.writeText('${m.public_url}'); toast('URL gambar disalin!','success')" class="text-[10px] text-blue-600 font-semibold hover:underline">Salin URL</button>
+        </div>`
+      ).join('') : '<p class="text-xs text-slate-400 col-span-full">Belum ada media yang di-upload.</p>';
+
+      document.getElementById('logs-list').innerHTML = (logs.data || []).length ? (logs.data || []).map(l =>
+        `<div class="border-b border-slate-100 pb-2 flex justify-between gap-2"><span><b>${l.actor_email || 'Admin'}</b> — ${l.action}</span><span class="text-slate-400 shrink-0">${new Date(l.created_at).toLocaleString('id-ID')}</span></div>`
+      ).join('') : '<p class="text-slate-400">Belum ada riwayat aktivitas.</p>';
+
+      if (footerRes?.data) {
+        const f = footerRes.data;
+        if (f.bg_color) document.getElementById('set-footer-bg').value = f.bg_color;
+        if (f.copyright_text) document.getElementById('set-footer-copy').value = f.copyright_text;
+        if (f.discord_url && !document.getElementById('set-discord-company').value) {
+          document.getElementById('set-discord-company').value = f.discord_url;
+        }
+      }
+
+      if (canvas.data) {
+        canvasItems = canvas.data.map(c => ({
+          element_type: c.element_type,
+          content: c.content,
+          x: c.x,
+          y: c.y,
+          width: c.width || 180,
+          height: c.height || 100,
+          z_index: c.z_index || 1,
+          opacity: c.opacity ?? 1,
+          styles: c.styles || {}
+        }));
+      }
+
       renderCanvas();
       loadSettingsModules();
+    }
+
+    async function loadSettingsModules() {
+      const { data } = await sb.from('website_settings').select('*').in('key', ['about', 'branding', 'theme', 'recruitment', 'product_reviews', 'orders', 'discord_links', 'partnership_requests']);
+      const defaults = {
+        logo_url: 'https://www.upload.ee/image/19692241/STCOMPANYLOGO.png',
+        favicon_url: 'https://www.upload.ee/image/19692241/STCOMPANYLOGO.png',
+        accent: '#1D4ED8',
+        about_title: 'SkyTechnology Company',
+        about_body: 'SkyTechnology Company adalah perusahaan yang didirikan pada tanggal 9 Januari 2025 oleh Frederick Jhonatan. Awal mula berdirinya SkyTechnology Company didorong oleh tekad kuat Frederick untuk membangun bisnis layanan terintegrasi dari nol sebuah usaha yang mampu menghadirkan solusi nyata sekaligus membuka lapangan pekerjaan bagi banyak orang di kota ini.\n\nPada masa awal, Frederick berjuang seorang diri dengan mengambil berbagai proyek kecil untuk membuktikan bahwa hasil kerjanya dapat dipercaya. Berkat kegigihan yang luar biasa, ia terus berupaya memajukan perusahaan ini hingga akhirnya mampu berdiri tegak dan berkembang menjadi perusahaan besar, sejajar dengan perusahaan-perusahaan ternama lainnya.\n\nSeiring dengan pertumbuhan dan perkembangannya, SkyTechnology Company memperluas cakupan bisnis utamanya ke bidang Pemasaran, Periklanan, Otomotif, serta Desain Interior & Eksterior, guna memenuhi beragam kebutuhan klien maupun industri dalam satu atap. Untuk mendukung seluruh operasional tersebut serta memudahkan akses bagi pelanggan dan mitra, kantor pusat kami ditempatkan di Rosemont Avenue sebuah lokasi yang sangat strategis dan mudah dijangkau dari berbagai penjuru kota.\n\nHal ini membantu tim kami dalam menjalankan kegiatan operasional sehari-hari dengan lancar, sembari terus membangun kepercayaan dan memberikan hasil yang memuaskan bagi semua pihak.'
+      };
+
+      let hasAbout = false, hasBranding = false, hasTheme = false, hasRec = false, hasDiscord = false;
+
+      (data || []).forEach(row => {
+        if (row.key === 'about' && row.value) {
+          hasAbout = true;
+          document.getElementById('about-edit-title').value = row.value.title || defaults.about_title;
+          document.getElementById('about-edit-body').value = row.value.body || defaults.about_body;
+        }
+        if (row.key === 'branding' && row.value) {
+          hasBranding = true;
+          document.getElementById('set-logo').value = row.value.logo_url || defaults.logo_url;
+          document.getElementById('set-favicon').value = row.value.favicon_url || defaults.favicon_url;
+        }
+        if (row.key === 'theme' && row.value) {
+          hasTheme = true;
+          if (row.value.accent) document.getElementById('set-accent').value = row.value.accent;
+        }
+        if (row.key === 'recruitment' && row.value) {
+          hasRec = true;
+          document.getElementById('rec-edit-status').value = row.value.status || 'OPEN';
+          document.getElementById('rec-edit-notice').value = row.value.notice || '';
+          document.getElementById('rec-edit-reqs').value = (row.value.requirements || []).join('\n');
+        }
+        if (row.key === 'product_reviews' && row.value) {
+          renderAdminReviews(row.value);
+        }
+        if (row.key === 'orders' && Array.isArray(row.value)) {
+          renderAdminOrders(row.value);
+        }
+        if (row.key === 'partnership_requests' && Array.isArray(row.value)) {
+          renderAdminPartnershipRequests(row.value);
+        }
+        if (row.key === 'discord_links' && row.value) {
+          hasDiscord = true;
+          document.getElementById('set-discord-company').value = row.value.company || 'https://bit.ly/STCo';
+          document.getElementById('set-discord-mgmt').value = row.value.management || 'https://bit.ly/STCo';
+        }
+      });
+
+      if (!hasAbout) {
+        document.getElementById('about-edit-title').value = defaults.about_title;
+        document.getElementById('about-edit-body').value = defaults.about_body;
+      }
+      if (!hasBranding) {
+        document.getElementById('set-logo').value = defaults.logo_url;
+        document.getElementById('set-favicon').value = defaults.favicon_url;
+      }
+      if (!hasTheme) {
+        document.getElementById('set-accent').value = defaults.accent;
+      }
+      if (!hasRec) {
+        document.getElementById('rec-edit-status').value = 'OPEN';
+        document.getElementById('rec-edit-notice').value = 'Rekrutmen resmi SkyTechnology Company sedang dibuka.';
+        document.getElementById('rec-edit-reqs').value = 'Memiliki komitmen tinggi terhadap perusahaan.\nAktif berkomunikasi di Discord resmi SkyTechnology.\nSanggup bekerja sama secara tim.';
+      }
+      if (!hasDiscord) {
+        document.getElementById('set-discord-company').value = 'https://bit.ly/STCo';
+        document.getElementById('set-discord-mgmt').value = 'https://bit.ly/STCo';
+      }
+    }
+
+    async function saveRecruitment(e) {
+      e.preventDefault();
+      const status = document.getElementById('rec-edit-status').value;
+      const notice = document.getElementById('rec-edit-notice').value.trim();
+      const requirements = document.getElementById('rec-edit-reqs').value.split('\n').map(l => l.trim()).filter(Boolean);
+      await sb.from('website_settings').upsert({
+        key: 'recruitment',
+        value: { status, notice, requirements }
+      });
+      await logActivity('Updated recruitment info', 'website_settings');
+      toast('Informasi Recruitment berhasil disimpan!', 'success');
     }
 
     async function loadSettingsModules() {
