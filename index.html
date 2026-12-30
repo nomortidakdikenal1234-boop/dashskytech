@@ -9,12 +9,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body { font-family: 'Inter', sans-serif; background: #F8FAFC; color: #0F172A; }
     h1, h2, h3, .font-heading { font-family: 'Poppins', sans-serif; }
-    .canvas-stage { position: relative; min-height: 380px; background: #0A192F; background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 20px 20px; overflow: hidden; }
-    .canvas-item { position: absolute; cursor: move; user-select: none; border: 1px dashed rgba(96,165,250,0.6); }
+    .canvas-stage { position: relative; min-height: 440px; overflow: hidden; }
+    .canvas-item { position: absolute; cursor: move; user-select: none; border: 1px dashed rgba(96,165,250,0.65); }
+    .canvas-item.selected { border: 2px solid #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,0.28); }
   </style>
 </head>
 <body class="min-h-screen">
@@ -30,7 +30,7 @@
       </div>
       <div class="my-10 space-y-2">
         <h1 class="text-3xl font-bold">Command Center</h1>
-        <p class="text-sm text-slate-300 leading-relaxed max-w-md">Panel administrasi terpisah untuk mengelola seluruh konten, keuangan, dan tampilan SkyTechnology Company.</p>
+        <p class="text-sm text-slate-300 leading-relaxed max-w-md">Panel administrasi terpisah untuk mengelola seluruh konten, hero canvas, dan tampilan SkyTechnology Company secara realtime.</p>
       </div>
       <p class="text-xs text-slate-400">© 2026 SkyTechnology Company</p>
     </div>
@@ -38,7 +38,7 @@
       <div class="w-full max-w-md space-y-6">
         <div>
           <h2 class="text-2xl font-bold text-[#0A192F]">Admin Sign In</h2>
-          <p class="text-xs text-slate-500 mt-1">Gunakan akun Administrator yang telah terdaftar.</p>
+          <p class="text-xs text-slate-500 mt-1">Gunakan akun Administrator yang telah terdaftar di Supabase.</p>
         </div>
         <form onsubmit="handleAdminLogin(event)" class="space-y-4">
           <input id="admin-email" type="email" required placeholder="Admin Email" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-600" />
@@ -63,12 +63,12 @@
         <button onclick="showModule('services')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-briefcase w-4"></i> Services Management</button>
         <button onclick="showModule('structure')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-sitemap w-4"></i> Structure Management</button>
         <button onclick="showModule('partnerships')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-handshake w-4"></i> Our Partnership</button>
-        <button onclick="showModule('announcements')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-bullhorn w-4"></i> Announcements & Info</button>
+        <button onclick="showModule('announcements')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-bullhorn w-4"></i> Announcements &amp; Info</button>
         <button onclick="showModule('canvas')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-pen-ruler w-4"></i> Canvas Editor</button>
         <button onclick="showModule('media')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-images w-4"></i> Media Library</button>
-        <button onclick="showModule('theme')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-palette w-4"></i> Theme, Logo & Footer</button>
+        <button onclick="showModule('theme')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-palette w-4"></i> Theme, Logo &amp; Footer</button>
         <button onclick="showModule('about')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-building w-4"></i> Tentang Perusahaan</button>
-        <button onclick="showModule('reviews')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-star w-4"></i> Rating & Ulasan</button>
+        <button onclick="showModule('reviews')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-star w-4"></i> Rating &amp; Ulasan</button>
         <button onclick="showModule('logs')" class="nav-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/10 flex items-center gap-2.5"><i class="fa-solid fa-clock-rotate-left w-4"></i> Activity Logs</button>
       </nav>
       <div class="p-3 border-t border-white/10">
@@ -90,18 +90,21 @@
       </header>
 
       <main class="flex-1 p-6 overflow-y-auto space-y-6">
+        <!-- OVERVIEW -->
         <section id="mod-overview" class="module-panel space-y-6">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-white border border-slate-200 rounded-2xl p-5"><p class="text-xs text-slate-500">Total Products</p><h3 id="stat-products" class="text-2xl font-bold text-[#0A192F] mt-1">0</h3></div>
             <div class="bg-white border border-slate-200 rounded-2xl p-5"><p class="text-xs text-slate-500">Total Services</p><h3 id="stat-services" class="text-2xl font-bold text-[#0A192F] mt-1">0</h3></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-5"><p class="text-xs text-slate-500">Announcements</p><h3 id="stat-announcements" class="text-2xl font-bold text-[#0A192F] mt-1">0</h3></div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-5"><p class="text-xs text-slate-500">Partnerships</p><h3 id="stat-partners" class="text-2xl font-bold text-[#0A192F] mt-1">0</h3></div>
           </div>
           <div class="bg-white border border-slate-200 rounded-2xl p-6">
-            <h3 class="font-bold text-sm text-[#0A192F] mb-2">Status Website</h3>
-            <p class="text-xs text-slate-600">Semua perubahan yang Anda simpan otomatis tersinkronisasi ke Public Website.</p>
+            <h3 class="font-bold text-sm text-[#0A192F] mb-2">Status Sinkronisasi Realtime</h3>
+            <p class="text-xs text-slate-600">Semua perubahan yang Anda simpan otomatis divalidasi ke Supabase dan langsung tersinkronisasi ke Public Website (`https://stcompany.my.id`).</p>
           </div>
         </section>
 
-        <!-- ORDERS & YOUR APP APPROVAL -->
+        <!-- ORDERS & YOUR APP -->
         <section id="mod-orders" class="module-panel hidden bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
           <div>
             <h3 class="font-bold text-sm text-[#0A192F]">Kelola Order Masuk (Under Review &amp; Your App)</h3>
@@ -110,18 +113,24 @@
           <div id="admin-orders-list" class="space-y-3 text-xs"></div>
         </section>
 
+        <!-- PRODUCTS -->
         <section id="mod-products" class="module-panel hidden space-y-5">
           <form onsubmit="addProduct(event)" class="bg-white border border-slate-200 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-2 gap-3">
             <h3 class="md:col-span-2 font-bold text-sm text-[#0A192F]">Tambah Produk Baru</h3>
             <input id="prod-name" required placeholder="Nama Produk" class="border border-slate-200 rounded-xl px-3 py-2 text-xs" />
-            <input id="prod-price" type="number" step="0.01" placeholder="Harga (USD)" class="border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+            <input id="prod-price" type="number" step="0.01" placeholder="Harga (USD, 0 = Gratis)" class="border border-slate-200 rounded-xl px-3 py-2 text-xs" />
             <input id="prod-img" placeholder="URL Gambar Produk" class="border border-slate-200 rounded-xl px-3 py-2 text-xs md:col-span-2" />
             <textarea id="prod-desc" placeholder="Deskripsi singkat" class="border border-slate-200 rounded-xl px-3 py-2 text-xs md:col-span-2"></textarea>
-            <button type="submit" class="md:col-span-2 py-2 bg-[#0A192F] text-white rounded-xl text-xs font-semibold">Simpan & Publish Produk</button>
+            <button type="submit" class="md:col-span-2 py-2 bg-[#0A192F] text-white rounded-xl text-xs font-semibold">Simpan &amp; Publish Produk</button>
           </form>
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-[#0A192F]">Daftar Produk</h3>
+            <button type="button" onclick="seedDefaultProducts()" class="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold">Sync 5 Produk Default ke Supabase</button>
+          </div>
           <div id="admin-products-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
+        <!-- SERVICES -->
         <section id="mod-services" class="module-panel hidden space-y-5">
           <form onsubmit="addService(event)" class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
             <h3 class="font-bold text-sm text-[#0A192F]">Tambah Layanan</h3>
@@ -132,6 +141,7 @@
           <div id="admin-services-list" class="space-y-3"></div>
         </section>
 
+        <!-- STRUCTURE -->
         <section id="mod-structure" class="module-panel hidden space-y-5">
           <form onsubmit="addStructure(event)" class="bg-white border border-slate-200 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-2 gap-3">
             <h3 class="md:col-span-2 font-bold text-sm text-[#0A192F]">Tambah Anggota Struktur</h3>
@@ -143,7 +153,7 @@
           <div id="admin-structure-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- OUR PARTNERSHIP & REQUESTS -->
+        <!-- PARTNERSHIPS -->
         <section id="mod-partnerships" class="module-panel hidden space-y-6">
           <form onsubmit="addPartner(event)" class="bg-white border border-slate-200 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-2 gap-3">
             <h3 class="md:col-span-2 font-bold text-sm text-[#0A192F]">Tambah Partner Resmi</h3>
@@ -173,7 +183,7 @@
           </div>
         </section>
 
-        <!-- ANNOUNCEMENTS & INFO (RECRUITMENT) -->
+        <!-- ANNOUNCEMENTS & RECRUITMENT -->
         <section id="mod-announcements" class="module-panel hidden space-y-6">
           <form onsubmit="addAnnouncement(event)" class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
             <h3 class="font-bold text-sm text-[#0A192F]">Buat Pengumuman Baru</h3>
@@ -199,24 +209,93 @@
           </form>
         </section>
 
+        <!-- CANVAS HERO DESIGNER WITH LIVE PREVIEW & ROTATE X/Y/Z -->
         <section id="mod-canvas" class="module-panel hidden space-y-4">
           <div class="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-4">
             <button type="button" onclick="addCanvasText()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold">+ Tambah Teks</button>
             <label class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold cursor-pointer">
-              + Upload Gambar
+              + Upload Foto
               <input type="file" accept="image/*" class="hidden" onchange="addCanvasImageUpload(event)" />
             </label>
             <div class="flex items-center gap-1.5">
-              <input id="canvas-img-url" type="url" placeholder="Paste link gambar..." class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs w-44 focus:outline-none focus:border-blue-600" />
-              <button type="button" onclick="addCanvasImageUrl()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold">+ Tambah Link</button>
+              <input id="canvas-img-url" type="url" placeholder="Paste link foto..." class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs w-44 focus:outline-none focus:border-blue-600" />
+              <button type="button" onclick="addCanvasImageUrl()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold">+ Link Foto</button>
             </div>
             <button type="button" onclick="canvasUndo()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold">Undo</button>
-            <button type="button" onclick="saveCanvas(false)" class="px-3 py-1.5 bg-amber-500 text-white rounded-lg text-xs font-semibold">Save Draft</button>
-            <button type="button" onclick="saveCanvas(true)" class="px-4 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-semibold">Publish</button>
+            <button type="button" id="toggle-canvas-mode-btn" onclick="toggleCanvasInteractionMode()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold">Mode: Edit Elemen</button>
+            <button type="button" id="toggle-hero-preview-btn" onclick="toggleHeroPreview()" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold">Sembunyikan Preview</button>
+            <button type="button" onclick="refreshHeroPreview()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-semibold"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" onclick="saveCanvas(false)" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-semibold">Unpublish / Draft</button>
+              <button type="button" onclick="saveCanvas(true)" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold">Publish</button>
+            </div>
           </div>
-          <div id="canvas-stage" class="canvas-stage rounded-2xl border border-slate-300"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8">
+              <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-[11px] text-slate-600">
+                  <span>Live Preview: <b>https://stcompany.my.id</b></span>
+                  <span id="canvas-status-badge" class="font-semibold text-amber-600">Draft</span>
+                </div>
+                <div class="relative w-full overflow-hidden bg-[#0A192F]" style="height: 440px;">
+                  <iframe id="canvas-live-preview" src="https://stcompany.my.id" class="absolute inset-0 w-full h-full border-0 opacity-90" style="pointer-events: none;"></iframe>
+                  <div id="canvas-stage" class="canvas-stage relative z-10 w-full h-full" style="background: transparent; min-height: 440px; perspective: 900px; pointer-events: auto;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-4 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-xs text-[#0A192F]">Inspector Elemen Hero</h3>
+                <button type="button" id="btn-delete-canvas-item" onclick="deleteSelectedCanvasItem()" class="hidden text-[11px] font-semibold text-red-600 hover:underline">Hapus Elemen</button>
+              </div>
+              <div id="canvas-inspector-empty" class="text-xs text-slate-400 py-6 text-center">
+                Klik salah satu foto atau teks di kanvas untuk mengubah ukuran, ganti foto, atau rotasi X / Y / Z.
+              </div>
+              <div id="canvas-inspector-controls" class="hidden space-y-3 text-xs">
+                <div id="inspector-img-replace" class="hidden space-y-2">
+                  <label class="font-semibold text-slate-700 block">Ganti URL Foto</label>
+                  <input id="inp-img-url" type="url" oninput="updateSelectedProp('content', this.value)" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs" />
+                  <label class="block text-center py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg font-semibold cursor-pointer">
+                    Upload Foto Pengganti
+                    <input type="file" accept="image/*" class="hidden" onchange="replaceSelectedImage(event)" />
+                  </label>
+                </div>
+                <div id="inspector-text-edit" class="hidden space-y-2">
+                  <label class="font-semibold text-slate-700 block">Isi Teks</label>
+                  <input id="inp-text-content" type="text" oninput="updateSelectedProp('content', this.value)" class="w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs" />
+                  <div class="flex items-center gap-2">
+                    <label class="font-semibold text-slate-700">Warna</label>
+                    <input id="inp-text-color" type="color" oninput="updateSelectedStyle('color', this.value)" class="h-7 w-12 border border-slate-200 rounded p-0.5" />
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between"><label class="font-semibold text-slate-700">Ukuran / Lebar (px)</label><input id="num-width" type="number" min="40" max="900" oninput="updateSelectedProp('width', Number(this.value))" class="w-16 border border-slate-200 rounded px-1.5 py-0.5 text-right text-[11px]" /></div>
+                  <input id="rng-width" type="range" min="40" max="900" oninput="updateSelectedProp('width', Number(this.value))" class="w-full accent-blue-600" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between"><label class="font-semibold text-slate-700">Opacity</label><input id="num-opacity" type="number" min="0.1" max="1" step="0.05" oninput="updateSelectedProp('opacity', Number(this.value))" class="w-16 border border-slate-200 rounded px-1.5 py-0.5 text-right text-[11px]" /></div>
+                  <input id="rng-opacity" type="range" min="0.1" max="1" step="0.05" oninput="updateSelectedProp('opacity', Number(this.value))" class="w-full accent-blue-600" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between"><label class="font-semibold text-slate-700">Rotate X (°)</label><input id="num-rx" type="number" min="-180" max="180" oninput="updateSelectedStyle('rotateX', Number(this.value))" class="w-16 border border-slate-200 rounded px-1.5 py-0.5 text-right text-[11px]" /></div>
+                  <input id="rng-rx" type="range" min="-180" max="180" oninput="updateSelectedStyle('rotateX', Number(this.value))" class="w-full accent-blue-600" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between"><label class="font-semibold text-slate-700">Rotate Y (°)</label><input id="num-ry" type="number" min="-180" max="180" oninput="updateSelectedStyle('rotateY', Number(this.value))" class="w-16 border border-slate-200 rounded px-1.5 py-0.5 text-right text-[11px]" /></div>
+                  <input id="rng-ry" type="range" min="-180" max="180" oninput="updateSelectedStyle('rotateY', Number(this.value))" class="w-full accent-blue-600" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between"><label class="font-semibold text-slate-700">Rotate Z (°)</label><input id="num-rz" type="number" min="-180" max="180" oninput="updateSelectedStyle('rotateZ', Number(this.value))" class="w-16 border border-slate-200 rounded px-1.5 py-0.5 text-right text-[11px]" /></div>
+                  <input id="rng-rz" type="range" min="-180" max="180" oninput="updateSelectedStyle('rotateZ', Number(this.value))" class="w-full accent-blue-600" />
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
 
+        <!-- MEDIA LIBRARY -->
         <section id="mod-media" class="module-panel hidden space-y-4">
           <div class="bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-between flex-wrap gap-3">
             <div>
@@ -231,6 +310,7 @@
           <div id="media-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
         </section>
 
+        <!-- THEME, LOGO & FOOTER -->
         <section id="mod-theme" class="module-panel hidden space-y-5">
           <form onsubmit="saveThemeAndFooter(event)" class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
             <h3 class="font-bold text-sm text-[#0A192F]">Logo, Favicon, Theme, Footer &amp; Link Discord</h3>
@@ -247,6 +327,7 @@
           </form>
         </section>
 
+        <!-- ABOUT COMPANY -->
         <section id="mod-about" class="module-panel hidden space-y-5">
           <form onsubmit="saveAboutCompany(event)" class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
             <h3 class="font-bold text-sm text-[#0A192F]">Edit Tentang Perusahaan</h3>
@@ -256,11 +337,13 @@
           </form>
         </section>
 
+        <!-- REVIEWS -->
         <section id="mod-reviews" class="module-panel hidden bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
           <h3 class="font-bold text-sm text-[#0A192F]">Kelola Rating &amp; Ulasan Produk</h3>
           <div id="admin-reviews-list" class="space-y-3 text-xs"></div>
         </section>
 
+        <!-- ACTIVITY LOGS -->
         <section id="mod-logs" class="module-panel hidden bg-white border border-slate-200 rounded-2xl p-5">
           <h3 class="font-bold text-sm text-[#0A192F] mb-3">Activity Logs</h3>
           <div id="logs-list" class="space-y-2 text-xs text-slate-600"></div>
@@ -274,19 +357,28 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_DyWl6Bcuv3ZdOSaWq7-LEw_1j2RUA40';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let canvasItems = [], canvasHistory = [];
+    let canvasItems = [], canvasHistory = [], selectedCanvasIndex = -1, canvasMode = 'edit';
+
+    const DEFAULT_PRODUCTS = [
+      { name: 'SkyTechnology Discord Bot', price: 0, short_description: 'Bot manajemen server Discord all-in-one untuk komunitas dan perusahaan modern.', is_active: true, is_published: true, sort_order: 1 },
+      { name: 'Sky AI Discord Bot', price: 0, short_description: 'Asisten cerdas berbasis AI langsung di dalam channel Discord Anda.', is_active: true, is_published: true, sort_order: 2 },
+      { name: 'Sky Music Discord Bot', price: 0, short_description: 'Pemutar musik jernih berkualitas tinggi untuk menemani aktivitas voice channel.', is_active: true, is_published: true, sort_order: 3 },
+      { name: 'Salary Discord Bot (Khusus pengguna Website Salary)', price: 0, short_description: 'Bot integrasi khusus untuk pencatatan absensi, startcount, dan rekap gaji mingguan.', is_active: true, is_published: true, sort_order: 4 },
+      { name: 'Website Salary', price: 0, short_description: 'Dashboard web keuangan & payroll staf mingguan terintegrasi penuh dengan Discord Bot.', is_active: true, is_published: true, sort_order: 5 }
+    ];
 
     const toast = (msg, type = 'info') => {
       const el = document.createElement('div');
       el.className = `${type === 'error' ? 'bg-red-600' : type === 'success' ? 'bg-emerald-600' : 'bg-[#0A192F]'} text-white text-xs px-4 py-2.5 rounded-xl shadow-lg`;
       el.textContent = msg;
       document.getElementById('toast-container').appendChild(el);
-      setTimeout(() => el.remove(), 3500);
+      setTimeout(() => el.remove(), 4000);
     };
 
     function showModule(name) {
       document.querySelectorAll('.module-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`mod-${name}`).classList.remove('hidden');
+      const target = document.getElementById(`mod-${name}`);
+      if (target) target.classList.remove('hidden');
       document.getElementById('module-title').textContent = name.charAt(0).toUpperCase() + name.slice(1);
     }
 
@@ -299,7 +391,8 @@
       document.getElementById('admin-user-badge').textContent = data.user.email;
       document.getElementById('admin-login-screen').classList.add('hidden');
       document.getElementById('admin-app').classList.remove('hidden');
-      loadDashboardData();
+      await loadDashboardData();
+      initAdminRealtime();
     }
 
     async function handleAdminLogout() {
@@ -310,6 +403,19 @@
     async function logActivity(action, entity) {
       const { data } = await sb.auth.getUser();
       await sb.from('activity_logs').insert({ actor_id: data?.user?.id, actor_email: data?.user?.email, action, entity });
+    }
+
+    function initAdminRealtime() {
+      sb.channel('admin-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, loadDashboardData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'services' }, loadDashboardData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'company_structure' }, loadDashboardData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'partnerships' }, loadDashboardData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'announcements' }, loadDashboardData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'website_settings' }, loadSettingsModules)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'footer_settings' }, loadDashboardData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'canvas_elements' }, loadDashboardData)
+        .subscribe();
     }
 
     async function loadDashboardData() {
@@ -327,17 +433,19 @@
 
       document.getElementById('stat-products').textContent = (prods.data || []).length;
       document.getElementById('stat-services').textContent = (srvs.data || []).length;
+      document.getElementById('stat-announcements').textContent = (anns.data || []).length;
+      document.getElementById('stat-partners').textContent = (partners.data || []).length;
 
       document.getElementById('admin-products-list').innerHTML = (prods.data || []).length ? (prods.data || []).map(p =>
-        `<div class="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center"><div><p class="font-bold text-sm">${p.name}</p><p class="text-xs text-slate-500">$${Number(p.price).toFixed(2)}</p></div><button onclick="deleteRow('products','${p.id}')" class="text-red-500 text-xs font-semibold">Hapus</button></div>`
-      ).join('') : '<p class="text-xs text-slate-400 col-span-full">Belum ada produk di database. Tambahkan produk melalui form di atas untuk mengganti daftar default.</p>';
+        `<div class="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center gap-2"><div><p class="font-bold text-sm">${p.name}</p><p class="text-xs text-slate-500">$${Number(p.price || 0).toFixed(2)}</p></div><button type="button" onclick="deleteRow('products','${p.id}')" class="text-red-500 text-xs font-semibold shrink-0">Hapus</button></div>`
+      ).join('') : '<p class="text-xs text-slate-400 col-span-full">Belum ada produk di database. Klik "Sync 5 Produk Default ke Supabase" atau tambah manual di atas.</p>';
 
       document.getElementById('admin-services-list').innerHTML = (srvs.data || []).length ? (srvs.data || []).map(s =>
-        `<div class="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center"><p class="font-bold text-sm">${s.title}</p><button onclick="deleteRow('services','${s.id}')" class="text-red-500 text-xs font-semibold">Hapus</button></div>`
+        `<div class="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center gap-2"><div><p class="font-bold text-sm">${s.title}</p><p class="text-xs text-slate-500">${s.short_description || ''}</p></div><button type="button" onclick="deleteRow('services','${s.id}')" class="text-red-500 text-xs font-semibold shrink-0">Hapus</button></div>`
       ).join('') : '<p class="text-xs text-slate-400">Belum ada layanan tersedia.</p>';
 
       document.getElementById('admin-structure-list').innerHTML = (structs.data || []).length ? (structs.data || []).map(m =>
-        `<div class="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center"><div><p class="font-bold text-xs">${m.full_name}</p><p class="text-[11px] text-slate-500">${m.role_title}</p></div><button onclick="deleteRow('company_structure','${m.id}')" class="text-red-500 text-xs">Hapus</button></div>`
+        `<div class="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center gap-2"><div><p class="font-bold text-xs">${m.full_name}</p><p class="text-[11px] text-slate-500">${m.role_title}</p></div><button type="button" onclick="deleteRow('company_structure','${m.id}')" class="text-red-500 text-xs font-semibold shrink-0">Hapus</button></div>`
       ).join('') : '<p class="text-xs text-slate-400 col-span-full">Belum ada anggota struktur.</p>';
 
       document.getElementById('admin-partners-list').innerHTML = (partners.data || []).length ? (partners.data || []).map(p =>
@@ -389,18 +497,24 @@
         canvasItems = canvas.data.map(c => ({
           element_type: c.element_type,
           content: c.content,
-          x: c.x,
-          y: c.y,
-          width: c.width || 180,
-          height: c.height || 100,
-          z_index: c.z_index || 1,
+          x: Number(c.x || 40),
+          y: Number(c.y || 40),
+          width: Number(c.width || 180),
+          height: Number(c.height || 100),
+          z_index: Number(c.z_index || 1),
           opacity: c.opacity ?? 1,
-          styles: c.styles || {}
+          styles: { color: '#FFFFFF', fontSize: '18px', rotateX: 0, rotateY: 0, rotateZ: 0, ...(c.styles || {}) }
         }));
+        const allPublished = canvas.data.length > 0 && canvas.data.every(c => c.is_published);
+        const badge = document.getElementById('canvas-status-badge');
+        if (badge) {
+          badge.textContent = allPublished ? 'Published' : 'Draft';
+          badge.className = allPublished ? 'font-semibold text-emerald-600' : 'font-semibold text-amber-600';
+        }
       }
 
       renderCanvas();
-      loadSettingsModules();
+      await loadSettingsModules();
     }
 
     async function loadSettingsModules() {
@@ -436,15 +550,9 @@
           document.getElementById('rec-edit-notice').value = row.value.notice || '';
           document.getElementById('rec-edit-reqs').value = (row.value.requirements || []).join('\n');
         }
-        if (row.key === 'product_reviews' && row.value) {
-          renderAdminReviews(row.value);
-        }
-        if (row.key === 'orders' && Array.isArray(row.value)) {
-          renderAdminOrders(row.value);
-        }
-        if (row.key === 'partnership_requests' && Array.isArray(row.value)) {
-          renderAdminPartnershipRequests(row.value);
-        }
+        if (row.key === 'product_reviews' && row.value) renderAdminReviews(row.value);
+        if (row.key === 'orders' && Array.isArray(row.value)) renderAdminOrders(row.value);
+        if (row.key === 'partnership_requests' && Array.isArray(row.value)) renderAdminPartnershipRequests(row.value);
         if (row.key === 'discord_links' && row.value) {
           hasDiscord = true;
           document.getElementById('set-discord-company').value = row.value.company || 'https://bit.ly/STCo';
@@ -460,9 +568,7 @@
         document.getElementById('set-logo').value = defaults.logo_url;
         document.getElementById('set-favicon').value = defaults.favicon_url;
       }
-      if (!hasTheme) {
-        document.getElementById('set-accent').value = defaults.accent;
-      }
+      if (!hasTheme) document.getElementById('set-accent').value = defaults.accent;
       if (!hasRec) {
         document.getElementById('rec-edit-status').value = 'OPEN';
         document.getElementById('rec-edit-notice').value = 'Rekrutmen resmi SkyTechnology Company sedang dibuka.';
@@ -474,40 +580,23 @@
       }
     }
 
+    async function seedDefaultProducts() {
+      const { error } = await sb.from('products').insert(DEFAULT_PRODUCTS);
+      if (error) return toast('Gagal sync produk default: ' + error.message, 'error');
+      await logActivity('Seeded default products', 'products');
+      toast('5 produk default berhasil disinkronkan ke Supabase!', 'success');
+      loadDashboardData();
+    }
+
     async function saveRecruitment(e) {
       e.preventDefault();
       const status = document.getElementById('rec-edit-status').value;
       const notice = document.getElementById('rec-edit-notice').value.trim();
       const requirements = document.getElementById('rec-edit-reqs').value.split('\n').map(l => l.trim()).filter(Boolean);
-      await sb.from('website_settings').upsert({
-        key: 'recruitment',
-        value: { status, notice, requirements }
-      });
+      const { error } = await sb.from('website_settings').upsert({ key: 'recruitment', value: { status, notice, requirements } });
+      if (error) return toast('Gagal menyimpan recruitment: ' + error.message, 'error');
       await logActivity('Updated recruitment info', 'website_settings');
       toast('Informasi Recruitment berhasil disimpan!', 'success');
-    }
-
-    async function loadSettingsModules() {
-      const { data } = await sb.from('website_settings').select('*').in('key', ['about', 'product_reviews', 'orders', 'discord_links', 'partnership_requests']);
-      (data || []).forEach(row => {
-        if (row.key === 'about' && row.value) {
-          if (row.value.title) document.getElementById('about-edit-title').value = row.value.title;
-          if (row.value.body) document.getElementById('about-edit-body').value = row.value.body;
-        }
-        if (row.key === 'product_reviews' && row.value) {
-          renderAdminReviews(row.value);
-        }
-        if (row.key === 'orders' && Array.isArray(row.value)) {
-          renderAdminOrders(row.value);
-        }
-        if (row.key === 'partnership_requests' && Array.isArray(row.value)) {
-          renderAdminPartnershipRequests(row.value);
-        }
-        if (row.key === 'discord_links' && row.value) {
-          if (row.value.company) document.getElementById('set-discord-company').value = row.value.company;
-          if (row.value.management) document.getElementById('set-discord-mgmt').value = row.value.management;
-        }
-      });
     }
 
     async function uploadPartnerLogo(e) {
@@ -524,7 +613,7 @@
 
     async function addPartner(e) {
       e.preventDefault();
-      await sb.from('partnerships').insert({
+      const { error } = await sb.from('partnerships').insert({
         name: document.getElementById('pt-name').value.trim(),
         category: document.getElementById('pt-category').value,
         logo_url: document.getElementById('pt-logo-url').value.trim(),
@@ -532,6 +621,7 @@
         description: document.getElementById('pt-about').value.trim(),
         is_active: true
       });
+      if (error) return toast('Gagal menambah partner: ' + error.message, 'error');
       await logActivity('Added partnership', 'partnerships');
       toast('Partner berhasil ditambahkan & dipublikasikan!', 'success');
       e.target.reset();
@@ -562,13 +652,14 @@
       const item = list.find(x => x.id === reqId);
       if (!item) return;
       item.status = 'APPROVED';
-      await sb.from('website_settings').upsert({ key: 'partnership_requests', value: list });
-      await sb.from('partnerships').insert({
+      const { error: err1 } = await sb.from('website_settings').upsert({ key: 'partnership_requests', value: list });
+      const { error: err2 } = await sb.from('partnerships').insert({
         name: item.company_name,
         category: item.business_type,
         description: item.reason,
         is_active: true
       });
+      if (err1 || err2) return toast('Gagal ACC partnership: ' + (err1?.message || err2?.message), 'error');
       await logActivity('Approved partnership request', 'partnerships');
       toast('Partnership di-ACC & tampil di Public Website!', 'success');
       renderAdminPartnershipRequests(list);
@@ -578,7 +669,8 @@
     async function deletePartnershipRequest(reqId) {
       const { data } = await sb.from('website_settings').select('value').eq('key', 'partnership_requests').maybeSingle();
       const list = (Array.isArray(data?.value) ? data.value : []).filter(x => x.id !== reqId);
-      await sb.from('website_settings').upsert({ key: 'partnership_requests', value: list });
+      const { error } = await sb.from('website_settings').upsert({ key: 'partnership_requests', value: list });
+      if (error) return toast('Gagal menghapus request: ' + error.message, 'error');
       toast('Pengajuan partnership dihapus.', 'success');
       renderAdminPartnershipRequests(list);
     }
@@ -610,7 +702,8 @@
         item.status = 'APPROVED';
         item.app_link = document.getElementById(`applink-${orderId}`).value.trim();
       }
-      await sb.from('website_settings').upsert({ key: 'orders', value: orders });
+      const { error } = await sb.from('website_settings').upsert({ key: 'orders', value: orders });
+      if (error) return toast('Gagal ACC order: ' + error.message, 'error');
       await logActivity('Approved order', 'orders');
       toast('Order di-ACC! Link telah dikirim ke Your App pelanggan.', 'success');
       renderAdminOrders(orders);
@@ -619,20 +712,22 @@
     async function deleteOrder(orderId) {
       const { data } = await sb.from('website_settings').select('value').eq('key', 'orders').maybeSingle();
       const orders = (Array.isArray(data?.value) ? data.value : []).filter(x => x.id !== orderId);
-      await sb.from('website_settings').upsert({ key: 'orders', value: orders });
+      const { error } = await sb.from('website_settings').upsert({ key: 'orders', value: orders });
+      if (error) return toast('Gagal menghapus order: ' + error.message, 'error');
       toast('Order dihapus.', 'success');
       renderAdminOrders(orders);
     }
 
     async function saveAboutCompany(e) {
       e.preventDefault();
-      await sb.from('website_settings').upsert({
+      const { error } = await sb.from('website_settings').upsert({
         key: 'about',
         value: {
           title: document.getElementById('about-edit-title').value.trim(),
           body: document.getElementById('about-edit-body').value.trim()
         }
       });
+      if (error) return toast('Gagal menyimpan Tentang Perusahaan: ' + error.message, 'error');
       await logActivity('Updated about company', 'website_settings');
       toast('Tentang Perusahaan berhasil diperbarui!', 'success');
     }
@@ -662,7 +757,8 @@
       const map = data?.value || {};
       const item = (map[prodId] || []).find(x => x.id === revId);
       if (item) item.reply = document.getElementById(`reply-${revId}`).value.trim();
-      await sb.from('website_settings').upsert({ key: 'product_reviews', value: map });
+      const { error } = await sb.from('website_settings').upsert({ key: 'product_reviews', value: map });
+      if (error) return toast('Gagal menyimpan balasan: ' + error.message, 'error');
       toast('Balasan disimpan!', 'success');
       renderAdminReviews(map);
     }
@@ -671,13 +767,15 @@
       const { data } = await sb.from('website_settings').select('value').eq('key', 'product_reviews').maybeSingle();
       const map = data?.value || {};
       map[prodId] = (map[prodId] || []).filter(x => x.id !== revId);
-      await sb.from('website_settings').upsert({ key: 'product_reviews', value: map });
+      const { error } = await sb.from('website_settings').upsert({ key: 'product_reviews', value: map });
+      if (error) return toast('Gagal menghapus ulasan: ' + error.message, 'error');
       toast('Ulasan dihapus!', 'success');
       renderAdminReviews(map);
     }
 
     async function deleteRow(table, id) {
-      await sb.from(table).delete().eq('id', id);
+      const { error } = await sb.from(table).delete().eq('id', id);
+      if (error) return toast(`Gagal menghapus dari ${table}: ${error.message}`, 'error');
       await logActivity(`Deleted from ${table}`, table);
       toast('Data dihapus.', 'success');
       loadDashboardData();
@@ -685,36 +783,61 @@
 
     async function addProduct(e) {
       e.preventDefault();
-      await sb.from('products').insert({
-        name: document.getElementById('prod-name').value,
+      const { error } = await sb.from('products').insert({
+        name: document.getElementById('prod-name').value.trim(),
         price: Number(document.getElementById('prod-price').value || 0),
-        image_url: document.getElementById('prod-img').value,
-        short_description: document.getElementById('prod-desc').value,
+        image_url: document.getElementById('prod-img').value.trim(),
+        short_description: document.getElementById('prod-desc').value.trim(),
         is_active: true, is_published: true
       });
+      if (error) return toast('Gagal menambah produk: ' + error.message, 'error');
       await logActivity('Created product', 'products');
-      toast('Produk dipublikasikan!', 'success'); e.target.reset(); loadDashboardData();
+      toast('Produk dipublikasikan!', 'success');
+      e.target.reset();
+      loadDashboardData();
     }
 
     async function addService(e) {
       e.preventDefault();
-      await sb.from('services').insert({ title: document.getElementById('srv-title').value, short_description: document.getElementById('srv-desc').value, is_active: true });
+      const { error } = await sb.from('services').insert({
+        title: document.getElementById('srv-title').value.trim(),
+        short_description: document.getElementById('srv-desc').value.trim(),
+        is_active: true
+      });
+      if (error) return toast('Gagal menambah layanan: ' + error.message, 'error');
       await logActivity('Created service', 'services');
-      toast('Layanan ditambahkan!', 'success'); e.target.reset(); loadDashboardData();
+      toast('Layanan ditambahkan!', 'success');
+      e.target.reset();
+      loadDashboardData();
     }
 
     async function addStructure(e) {
       e.preventDefault();
-      await sb.from('company_structure').insert({ full_name: document.getElementById('st-name').value, role_title: document.getElementById('st-role').value, avatar_url: document.getElementById('st-avatar').value, is_active: true });
+      const { error } = await sb.from('company_structure').insert({
+        full_name: document.getElementById('st-name').value.trim(),
+        role_title: document.getElementById('st-role').value.trim(),
+        avatar_url: document.getElementById('st-avatar').value.trim(),
+        is_active: true
+      });
+      if (error) return toast('Gagal menambah anggota: ' + error.message, 'error');
       await logActivity('Added structure member', 'company_structure');
-      toast('Anggota ditambahkan!', 'success'); e.target.reset(); loadDashboardData();
+      toast('Anggota ditambahkan!', 'success');
+      e.target.reset();
+      loadDashboardData();
     }
 
     async function addAnnouncement(e) {
       e.preventDefault();
-      await sb.from('announcements').insert({ title: document.getElementById('ann-title').value, content: document.getElementById('ann-content').value, is_published: true });
+      const { error } = await sb.from('announcements').insert({
+        title: document.getElementById('ann-title').value.trim(),
+        content: document.getElementById('ann-content').value.trim(),
+        is_published: true
+      });
+      if (error) return toast('Gagal menambah pengumuman: ' + error.message, 'error');
       await logActivity('Published announcement', 'announcements');
-      toast('Pengumuman dipublikasikan!', 'success'); e.target.reset(); loadDashboardData();
+      toast('Pengumuman dipublikasikan!', 'success');
+      e.target.reset();
+      loadDashboardData();
     }
 
     async function uploadMedia(e) {
@@ -724,8 +847,10 @@
       const { error } = await sb.storage.from('skytech-media').upload(path, file);
       if (error) return toast(error.message, 'error');
       const { data: pub } = sb.storage.from('skytech-media').getPublicUrl(path);
-      await sb.from('media_library').insert({ file_name: file.name, storage_path: path, public_url: pub.publicUrl, mime_type: file.type, file_size: file.size });
-      toast('Gambar berhasil di-upload!', 'success'); loadDashboardData();
+      const { error: dbErr } = await sb.from('media_library').insert({ file_name: file.name, storage_path: path, public_url: pub.publicUrl, mime_type: file.type, file_size: file.size });
+      if (dbErr) return toast('Gagal mencatat media: ' + dbErr.message, 'error');
+      toast('Gambar berhasil di-upload!', 'success');
+      loadDashboardData();
     }
 
     async function saveThemeAndFooter(e) {
@@ -734,26 +859,83 @@
       const fav = document.getElementById('set-favicon').value.trim();
       const dCompany = document.getElementById('set-discord-company').value.trim();
       const dMgmt = document.getElementById('set-discord-mgmt').value.trim();
-      await sb.from('website_settings').upsert({ key: 'branding', value: { logo_url: logo || undefined, favicon_url: fav || undefined, company_name: 'SkyTechnology Company' } });
-      await sb.from('website_settings').upsert({ key: 'theme', value: { accent: document.getElementById('set-accent').value } });
-      await sb.from('website_settings').upsert({ key: 'discord_links', value: { company: dCompany || 'https://bit.ly/STCo', management: dMgmt || 'https://bit.ly/STCo' } });
-      await sb.from('footer_settings').upsert({ id: 1, bg_color: document.getElementById('set-footer-bg').value, discord_url: dCompany || 'https://bit.ly/STCo', copyright_text: document.getElementById('set-footer-copy').value || '© 2026 SkyTechnology Company.' });
+      const r1 = await sb.from('website_settings').upsert({ key: 'branding', value: { logo_url: logo || undefined, favicon_url: fav || undefined, company_name: 'SkyTechnology Company' } });
+      const r2 = await sb.from('website_settings').upsert({ key: 'theme', value: { accent: document.getElementById('set-accent').value } });
+      const r3 = await sb.from('website_settings').upsert({ key: 'discord_links', value: { company: dCompany || 'https://bit.ly/STCo', management: dMgmt || 'https://bit.ly/STCo' } });
+      const r4 = await sb.from('footer_settings').upsert({ id: 1, bg_color: document.getElementById('set-footer-bg').value, discord_url: dCompany || 'https://bit.ly/STCo', copyright_text: document.getElementById('set-footer-copy').value || '© 2026 SkyTechnology Company.' });
+      const err = r1.error || r2.error || r3.error || r4.error;
+      if (err) return toast('Gagal menyimpan pengaturan: ' + err.message, 'error');
       await logActivity('Updated theme, footer & discord links', 'website_settings');
       toast('Tema, Footer & Link Discord disinkronkan!', 'success');
     }
 
+    /* ================= CANVAS HERO DESIGNER ================= */
+    function toggleHeroPreview() {
+      const iframe = document.getElementById('canvas-live-preview');
+      const btn = document.getElementById('toggle-hero-preview-btn');
+      if (!iframe || !btn) return;
+      const isHidden = iframe.classList.toggle('hidden');
+      btn.textContent = isHidden ? 'Tampilkan Preview' : 'Sembunyikan Preview';
+    }
+
+    function toggleCanvasInteractionMode() {
+      const iframe = document.getElementById('canvas-live-preview');
+      const stage = document.getElementById('canvas-stage');
+      const btn = document.getElementById('toggle-canvas-mode-btn');
+      if (!iframe || !stage || !btn) return;
+      canvasMode = canvasMode === 'edit' ? 'preview' : 'edit';
+      if (canvasMode === 'preview') {
+        iframe.style.pointerEvents = 'auto';
+        stage.style.pointerEvents = 'none';
+        btn.textContent = 'Mode: Klik Website';
+        btn.className = 'px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-xs font-semibold';
+      } else {
+        iframe.style.pointerEvents = 'none';
+        stage.style.pointerEvents = 'auto';
+        btn.textContent = 'Mode: Edit Elemen';
+        btn.className = 'px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold';
+      }
+    }
+
+    function refreshHeroPreview() {
+      const iframe = document.getElementById('canvas-live-preview');
+      if (iframe) iframe.src = 'https://stcompany.my.id?t=' + Date.now();
+    }
+
     function addCanvasText() {
       canvasHistory.push(JSON.stringify(canvasItems));
-      canvasItems.push({ element_type: 'text', content: 'SkyTech Element', x: 60, y: 60, width: 160, height: 40, z_index: canvasItems.length + 1, opacity: 1, styles: { color: '#FFFFFF', fontSize: '18px' } });
+      canvasItems.push({
+        element_type: 'text',
+        content: 'Dekorasi SkyTech',
+        x: 60,
+        y: 60,
+        width: 180,
+        height: 40,
+        z_index: canvasItems.length + 1,
+        opacity: 1,
+        styles: { color: '#FFFFFF', fontSize: '18px', rotateX: 0, rotateY: 0, rotateZ: 0 }
+      });
+      selectedCanvasIndex = canvasItems.length - 1;
       renderCanvas();
     }
 
     function addCanvasImageUrl() {
       const input = document.getElementById('canvas-img-url');
       const url = input.value.trim();
-      if (!url) return toast('Masukkan link gambar terlebih dahulu.', 'error');
+      if (!url) return toast('Masukkan link foto terlebih dahulu.', 'error');
       canvasHistory.push(JSON.stringify(canvasItems));
-      canvasItems.push({ element_type: 'image', content: url, x: 60, y: 60, width: 180, height: 120, z_index: canvasItems.length + 1, opacity: 1, styles: {} });
+      canvasItems.push({
+        element_type: 'image',
+        content: url,
+        x: 60,
+        y: 60,
+        width: 200,
+        height: 140,
+        z_index: canvasItems.length + 1,
+        opacity: 1,
+        styles: { rotateX: 0, rotateY: 0, rotateZ: 0 }
+      });
+      selectedCanvasIndex = canvasItems.length - 1;
       input.value = '';
       renderCanvas();
     }
@@ -767,46 +949,193 @@
       if (error) return toast(error.message, 'error');
       const { data: pub } = sb.storage.from('skytech-media').getPublicUrl(path);
       canvasHistory.push(JSON.stringify(canvasItems));
-      canvasItems.push({ element_type: 'image', content: pub.publicUrl, x: 60, y: 60, width: 180, height: 120, z_index: canvasItems.length + 1, opacity: 1, styles: {} });
+      canvasItems.push({
+        element_type: 'image',
+        content: pub.publicUrl,
+        x: 60,
+        y: 60,
+        width: 200,
+        height: 140,
+        z_index: canvasItems.length + 1,
+        opacity: 1,
+        styles: { rotateX: 0, rotateY: 0, rotateZ: 0 }
+      });
+      selectedCanvasIndex = canvasItems.length - 1;
       e.target.value = '';
-      toast('Gambar ditambahkan ke canvas!', 'success');
+      toast('Foto ditambahkan ke kanvas!', 'success');
       renderCanvas();
+    }
+
+    async function replaceSelectedImage(e) {
+      if (selectedCanvasIndex < 0) return;
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) return toast('Ukuran file maks. 5 MB', 'error');
+      const path = `canvas-${Date.now()}-${file.name}`;
+      const { error } = await sb.storage.from('skytech-media').upload(path, file);
+      if (error) return toast(error.message, 'error');
+      const { data: pub } = sb.storage.from('skytech-media').getPublicUrl(path);
+      updateSelectedProp('content', pub.publicUrl);
+      e.target.value = '';
+      toast('Foto berhasil diganti!', 'success');
     }
 
     function canvasUndo() {
       if (!canvasHistory.length) return;
       canvasItems = JSON.parse(canvasHistory.pop());
+      selectedCanvasIndex = -1;
       renderCanvas();
     }
-    function renderCanvas() {
+
+    function deleteSelectedCanvasItem() {
+      if (selectedCanvasIndex < 0) return;
+      canvasHistory.push(JSON.stringify(canvasItems));
+      canvasItems.splice(selectedCanvasIndex, 1);
+      selectedCanvasIndex = -1;
+      renderCanvas();
+    }
+
+    function updateSelectedProp(prop, val) {
+      if (selectedCanvasIndex < 0 || !canvasItems[selectedCanvasIndex]) return;
+      canvasItems[selectedCanvasIndex][prop] = val;
+      if (prop === 'width') {
+        document.getElementById('num-width').value = val;
+        document.getElementById('rng-width').value = val;
+      }
+      if (prop === 'opacity') {
+        document.getElementById('num-opacity').value = val;
+        document.getElementById('rng-opacity').value = val;
+      }
+      renderCanvas(true);
+    }
+
+    function updateSelectedStyle(prop, val) {
+      if (selectedCanvasIndex < 0 || !canvasItems[selectedCanvasIndex]) return;
+      if (!canvasItems[selectedCanvasIndex].styles) canvasItems[selectedCanvasIndex].styles = {};
+      canvasItems[selectedCanvasIndex].styles[prop] = val;
+      if (prop === 'rotateX') { document.getElementById('num-rx').value = val; document.getElementById('rng-rx').value = val; }
+      if (prop === 'rotateY') { document.getElementById('num-ry').value = val; document.getElementById('rng-ry').value = val; }
+      if (prop === 'rotateZ') { document.getElementById('num-rz').value = val; document.getElementById('rng-rz').value = val; }
+      renderCanvas(true);
+    }
+
+    function syncInspector() {
+      const emptyEl = document.getElementById('canvas-inspector-empty');
+      const ctrlEl = document.getElementById('canvas-inspector-controls');
+      const delBtn = document.getElementById('btn-delete-canvas-item');
+      const item = canvasItems[selectedCanvasIndex];
+      if (!item) {
+        emptyEl.classList.remove('hidden');
+        ctrlEl.classList.add('hidden');
+        delBtn.classList.add('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      ctrlEl.classList.remove('hidden');
+      delBtn.classList.remove('hidden');
+
+      const isImg = item.element_type === 'image';
+      document.getElementById('inspector-img-replace').classList.toggle('hidden', !isImg);
+      document.getElementById('inspector-text-edit').classList.toggle('hidden', isImg);
+      if (isImg) {
+        document.getElementById('inp-img-url').value = item.content || '';
+      } else {
+        document.getElementById('inp-text-content').value = item.content || '';
+        document.getElementById('inp-text-color').value = item.styles?.color || '#FFFFFF';
+      }
+
+      document.getElementById('num-width').value = item.width || 180;
+      document.getElementById('rng-width').value = item.width || 180;
+      document.getElementById('num-opacity').value = item.opacity ?? 1;
+      document.getElementById('rng-opacity').value = item.opacity ?? 1;
+
+      const s = item.styles || {};
+      document.getElementById('num-rx').value = s.rotateX || 0;
+      document.getElementById('rng-rx').value = s.rotateX || 0;
+      document.getElementById('num-ry').value = s.rotateY || 0;
+      document.getElementById('rng-ry').value = s.rotateY || 0;
+      document.getElementById('num-rz').value = s.rotateZ || 0;
+      document.getElementById('rng-rz').value = s.rotateZ || 0;
+    }
+
+    function renderCanvas(skipInspectorSync = false) {
       const stage = document.getElementById('canvas-stage');
+      if (!stage) return;
       stage.innerHTML = '';
-      canvasItems.forEach(item => {
+      stage.onclick = (e) => {
+        if (e.target === stage) {
+          selectedCanvasIndex = -1;
+          renderCanvas();
+        }
+      };
+
+      canvasItems.forEach((item, idx) => {
+        const s = item.styles || {};
         const el = item.element_type === 'image' ? document.createElement('img') : document.createElement('div');
-        el.className = 'canvas-item rounded';
-        el.style.left = `${item.x}px`; el.style.top = `${item.y}px`; el.style.opacity = item.opacity;
+        el.className = `canvas-item rounded ${idx === selectedCanvasIndex ? 'selected' : ''}`;
+        el.style.left = `${item.x}px`;
+        el.style.top = `${item.y}px`;
+        el.style.opacity = item.opacity ?? 1;
+        el.style.zIndex = item.z_index || idx + 1;
+        el.style.transform = `rotateX(${Number(s.rotateX || 0)}deg) rotateY(${Number(s.rotateY || 0)}deg) rotateZ(${Number(s.rotateZ || 0)}deg)`;
         if (item.element_type === 'image') {
           el.src = item.content;
           el.style.width = `${item.width || 180}px`;
           el.draggable = false;
         } else {
-          el.classList.add('px-3', 'py-1.5', 'text-white');
+          el.classList.add('px-3', 'py-1.5');
+          el.style.color = s.color || '#FFFFFF';
+          el.style.fontSize = s.fontSize || '18px';
           el.textContent = item.content;
         }
         el.onmousedown = (ev) => {
+          ev.stopPropagation();
+          selectedCanvasIndex = idx;
+          syncInspector();
           const sx = ev.clientX - item.x, sy = ev.clientY - item.y;
-          document.onmousemove = (mv) => { item.x = mv.clientX - sx; item.y = mv.clientY - sy; el.style.left = `${item.x}px`; el.style.top = `${item.y}px`; };
-          document.onmouseup = () => { document.onmousemove = null; document.onmouseup = null; };
+          document.onmousemove = (mv) => {
+            item.x = mv.clientX - sx;
+            item.y = mv.clientY - sy;
+            el.style.left = `${item.x}px`;
+            el.style.top = `${item.y}px`;
+          };
+          document.onmouseup = () => {
+            document.onmousemove = null;
+            document.onmouseup = null;
+            renderCanvas();
+          };
         };
         stage.appendChild(el);
       });
+      if (!skipInspectorSync) syncInspector();
     }
+
     async function saveCanvas(publish) {
-      await sb.from('canvas_elements').delete().eq('page_slug', 'home');
+      const { error: delErr } = await sb.from('canvas_elements').delete().eq('page_slug', 'home');
+      if (delErr) return toast('Gagal memperbarui canvas: ' + delErr.message, 'error');
       if (canvasItems.length) {
-        await sb.from('canvas_elements').insert(canvasItems.map(c => ({ page_slug: 'home', element_type: c.element_type, content: c.content, x: c.x, y: c.y, width: c.width, height: c.height, z_index: c.z_index, opacity: c.opacity, styles: c.styles, is_published: publish })));
+        const { error: insErr } = await sb.from('canvas_elements').insert(canvasItems.map(c => ({
+          page_slug: 'home',
+          element_type: c.element_type,
+          content: c.content,
+          x: c.x,
+          y: c.y,
+          width: c.width,
+          height: c.height,
+          z_index: c.z_index,
+          opacity: c.opacity,
+          styles: c.styles || {},
+          is_published: publish
+        })));
+        if (insErr) return toast('Gagal menyimpan canvas: ' + insErr.message, 'error');
       }
-      toast(publish ? 'Canvas dipublikasikan!' : 'Draft Canvas disimpan!', 'success');
+      const badge = document.getElementById('canvas-status-badge');
+      if (badge) {
+        badge.textContent = publish ? 'Published' : 'Draft';
+        badge.className = publish ? 'font-semibold text-emerald-600' : 'font-semibold text-amber-600';
+      }
+      await logActivity(publish ? 'Published hero canvas' : 'Unpublished hero canvas (draft)', 'canvas_elements');
+      toast(publish ? 'Canvas Hero dipublikasikan ke website!' : 'Canvas di-unpublish (disimpan sebagai draft)!', 'success');
     }
   </script>
 </body>
